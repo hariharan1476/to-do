@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart To-Do Manager</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f6f8;
+            text-align:center;
+            margin-top:40px;
+        }
+
+        .container{
+            background:white;
+            width:400px;
+            margin:auto;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button{
+            padding:10px;
+            margin:5px;
+        }
+
+        input[type="text"]{
+            width:60%;
+        }
+
+        input[type="date"]{
+            width:30%;
+        }
+
+        button{
+            background:#007bff;
+            color:white;
+            border:none;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        ul{
+            padding:0;
+        }
+
+        li{
+            list-style:none;
+            background:#f9f9f9;
+            margin:10px 0;
+            padding:10px;
+            border-radius:5px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .completed{
+            text-decoration:line-through;
+            color:gray;
+        }
+
+        .stats{
+            margin-top:10px;
+            font-size:14px;
+            color:#555;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Smart To-Do Manager</h2>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+
+<input type="date" id="dueDate">
+
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<div class="stats">
+Pending: <span id="pendingCount">0</span> |
+Completed: <span id="completedCount">0</span>
+</div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function updateStats(){
+
+let pending = tasks.filter(t=>!t.completed).length;
+
+let completed = tasks.filter(t=>t.completed).length;
+
+document.getElementById("pendingCount").innerText = pending;
+
+document.getElementById("completedCount").innerText = completed;
+
+}
+
+function showTasks(){
+
+let list = document.getElementById("taskList");
+
+list.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+let li = document.createElement("li");
+
+if(task.completed)
+li.classList.add("completed");
+
+li.innerHTML = `
+<div>
+<b>${task.text}</b><br>
+<small>Due: ${task.date || "No date"}</small>
+</div>
+
+<div>
+<button onclick="toggleTask(${index})">✔</button>
+<button onclick="deleteTask(${index})">❌</button>
+</div>
+`;
+
+list.appendChild(li);
+
+});
+
+updateStats();
+
+}
+
+function addTask(){
+
+let text = document.getElementById("taskInput").value;
+
+let date = document.getElementById("dueDate").value;
+
+if(text==="") return;
+
+tasks.push({
+text:text,
+date:date,
+completed:false
+});
+
+saveTasks();
+
+document.getElementById("taskInput").value="";
+document.getElementById("dueDate").value="";
+
+showTasks();
+
+}
+
+function deleteTask(index){
+
+tasks.splice(index,1);
+
+saveTasks();
+
+showTasks();
+
+}
+
+function toggleTask(index){
+
+tasks[index].completed = !tasks[index].completed;
+
+saveTasks();
+
+showTasks();
+
+}
+
+showTasks();
+
+</script>
+
+</body>
+</html>
